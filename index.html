@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Blessed Beginnings">
+<title>Blessed Beginnings — Baby Weight Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blush:    #f2b8b8;
+    --rose:     #d47a7a;
+    --rose-dk:  #b85c5c;
+    --sage:     #a8bfa8;
+    --sage-lt:  #d4e4d4;
+    --cream:    #fdf8f4;
+    --warm-white: #fffaf7;
+    --text:     #3a2e2e;
+    --muted:    #8a7070;
+    --line:     #e8d8d8;
+    --card:     #ffffff;
+    --shadow:   0 2px 20px rgba(180,120,120,0.10);
+    --shadow-lg:0 8px 40px rgba(180,120,120,0.18);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Lato', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: var(--warm-white);
+    border-bottom: 1px solid var(--line);
+    padding: 16px 20px 12px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 12px rgba(180,120,120,0.08);
+  }
+  .header-title {
+    font-family: 'Dancing Script', cursive;
+    font-size: 26px; font-weight: 700;
+    color: var(--rose-dk);
+    line-height: 1;
+  }
+  .header-sub {
+    font-size: 11px; color: var(--muted);
+    font-weight: 300; letter-spacing: 0.5px;
+    margin-top: 2px;
+  }
+  .header-logo {
+    width: 48px; height: 48px;
+    background: radial-gradient(circle, #fce8e8 0%, #f5d0d0 100%);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+  }
+
+  /* ── Nav tabs ── */
+  .nav {
+    display: flex;
+    background: var(--warm-white);
+    border-bottom: 1px solid var(--line);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav-btn {
+    flex: 1; min-width: 80px;
+    padding: 12px 8px;
+    border: none; background: none;
+    font-family: 'Lato', sans-serif;
+    font-size: 12px; font-weight: 400;
+    color: var(--muted); cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s; white-space: nowrap;
+  }
+  .nav-btn.active {
+    color: var(--rose-dk);
+    border-bottom-color: var(--rose);
+    font-weight: 700;
+  }
+  .nav-btn .nav-icon { font-size: 16px; display: block; margin-bottom: 2px; }
+
+  /* ── Pages ── */
+  .page { display: none; padding: 16px; max-width: 480px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  /* ── Section headers ── */
+  .section-title {
+    font-family: 'Dancing Script', cursive;
+    font-size: 22px; font-weight: 600;
+    color: var(--rose-dk);
+    margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::after {
+    content: ''; flex: 1;
+    height: 1px; background: var(--line);
+  }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+    border: 1px solid var(--line);
+  }
+
+  /* ── Form fields ── */
+  .field-group { margin-bottom: 14px; }
+  .field-label {
+    font-family: 'Dancing Script', cursive;
+    font-size: 15px; font-weight: 600;
+    color: var(--rose-dk);
+    display: block; margin-bottom: 5px;
+  }
+  .field-row { display: flex; gap: 8px; }
+  .field-row .field-group { flex: 1; margin-bottom: 0; }
+
+  input[type="text"], input[type="number"], input[type="date"], input[type="time"], select {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    font-family: 'Lato', sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    background: var(--warm-white);
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+  input:focus, select:focus { border-color: var(--rose); }
+
+  .unit-badge {
+    display: inline-flex; align-items: center;
+    background: var(--sage-lt);
+    color: #5a7a5a; font-size: 12px; font-weight: 700;
+    padding: 4px 10px; border-radius: 20px;
+    margin-left: 6px; vertical-align: middle;
+  }
+
+  /* ── Inline weight display ── */
+  .weight-display {
+    display: flex; align-items: baseline; gap: 4px;
+    padding: 8px 14px;
+    background: var(--sage-lt);
+    border-radius: 10px; margin-top: 6px;
+    font-size: 13px; color: #5a7a5a;
+  }
+  .weight-display .big { font-size: 20px; font-weight: 700; }
+
+  /* ── Checkbox row ── */
+  .checkbox-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px;
+    background: var(--warm-white);
+    border-radius: 10px;
+    border: 1.5px solid var(--line);
+    cursor: pointer; margin-bottom: 10px;
+  }
+  .checkbox-row input[type="checkbox"] {
+    width: 18px; height: 18px;
+    accent-color: var(--rose);
+    cursor: pointer;
+  }
+  .checkbox-row label {
+    font-family: 'Dancing Script', cursive;
+    font-size: 15px; color: var(--text); cursor: pointer;
+  }
+
+  /* ── Nursing timer ── */
+  .nursing-side {
+    background: var(--warm-white);
+    border: 1.5px solid var(--line);
+    border-radius: 12px; padding: 14px;
+    margin-bottom: 10px;
+  }
+  .nursing-label {
+    font-family: 'Dancing Script', cursive;
+    font-size: 17px; font-weight: 700;
+    color: var(--rose-dk); margin-bottom: 10px;
+  }
+  .timer-display {
+    font-size: 32px; font-weight: 700;
+    color: var(--text); font-variant-numeric: tabular-nums;
+    letter-spacing: 2px; margin-bottom: 10px;
+  }
+  .timer-display.running { color: var(--rose-dk); }
+  .btn-row { display: flex; gap: 8px; }
+  .btn {
+    flex: 1; padding: 10px;
+    border: none; border-radius: 10px;
+    font-family: 'Lato', sans-serif;
+    font-size: 13px; font-weight: 700;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .btn-start { background: var(--rose); color: white; }
+  .btn-start:active { background: var(--rose-dk); }
+  .btn-stop  { background: var(--sage); color: white; }
+  .btn-stop:active  { background: #7a9a7a; }
+  .btn-reset { background: var(--line); color: var(--muted); }
+
+  /* ── Primary action button ── */
+  .btn-primary {
+    width: 100%; padding: 16px;
+    background: linear-gradient(135deg, var(--rose) 0%, var(--rose-dk) 100%);
+    color: white; border: none; border-radius: 14px;
+    font-family: 'Dancing Script', cursive;
+    font-size: 20px; font-weight: 700;
+    cursor: pointer; margin-top: 8px;
+    box-shadow: 0 4px 16px rgba(180,100,100,0.30);
+    transition: all 0.15s;
+  }
+  .btn-primary:active { transform: scale(0.98); }
+
+  /* ── Summary / saved sessions ── */
+  .session-card {
+    background: var(--card);
+    border-radius: 14px; padding: 16px;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+    animation: fadeIn 0.3s ease;
+  }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+  .session-header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 10px;
+  }
+  .session-baby {
+    font-family: 'Dancing Script', cursive;
+    font-size: 20px; font-weight: 700; color: var(--rose-dk);
+  }
+  .session-date { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .session-delete {
+    background: none; border: none; color: var(--line);
+    font-size: 18px; cursor: pointer; padding: 2px 6px;
+    border-radius: 6px; transition: color 0.15s;
+  }
+  .session-delete:hover { color: var(--rose); }
+
+  .stat-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .stat-item {
+    background: var(--cream);
+    border-radius: 10px; padding: 10px 12px;
+  }
+  .stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-value { font-size: 18px; font-weight: 700; color: var(--text); margin-top: 2px; }
+  .stat-value.highlight { color: var(--rose-dk); }
+
+  .gain-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 4px 12px; border-radius: 20px;
+    font-size: 13px; font-weight: 700; margin-top: 10px;
+  }
+  .gain-good  { background: #e8f5e8; color: #4a8a4a; }
+  .gain-watch { background: #fff3e0; color: #b07020; }
+  .gain-low   { background: #fde8e8; color: var(--rose-dk); }
+
+  /* ── Chart ── */
+  .chart-wrap {
+    background: var(--card);
+    border-radius: 16px; padding: 18px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--line);
+    margin-bottom: 14px;
+  }
+  canvas { width: 100% !important; }
+
+  /* ── Empty state ── */
+  .empty {
+    text-align: center; padding: 48px 24px;
+    color: var(--muted);
+  }
+  .empty-icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-title { font-family: 'Dancing Script', cursive; font-size: 22px; color: var(--rose); margin-bottom: 6px; }
+  .empty-text { font-size: 14px; line-height: 1.6; }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--text); color: white;
+    padding: 12px 24px; border-radius: 24px;
+    font-size: 14px; font-weight: 700;
+    transition: transform 0.3s cubic-bezier(.34,1.56,.64,1);
+    z-index: 999; white-space: nowrap;
+    box-shadow: var(--shadow-lg);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── Floral divider ── */
+  .floral-divider {
+    text-align: center; color: var(--blush);
+    font-size: 18px; margin: 6px 0 14px;
+    letter-spacing: 8px;
+  }
+
+  .appt-row {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--sage-lt);
+    border-radius: 12px; padding: 12px 16px;
+    margin-top: 8px;
+  }
+  .appt-label { font-family: 'Dancing Script', cursive; font-size: 16px; color: #5a7a5a; }
+  .appt-value { font-size: 14px; font-weight: 700; color: #3a5a3a; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-title">Blessed Beginnings</div>
+    <div class="header-sub">Baby Weight Tracker</div>
+  </div>
+  <div class="header-logo">🌸</div>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="showPage('log')">
+    <span class="nav-icon">📋</span>Log Visit
+  </button>
+  <button class="nav-btn" onclick="showPage('history')">
+    <span class="nav-icon">📊</span>History
+  </button>
+  <button class="nav-btn" onclick="showPage('chart')">
+    <span class="nav-icon">📈</span>Growth
+  </button>
+</nav>
+
+<!-- ══════════ LOG VISIT PAGE ══════════ -->
+<div class="page active" id="page-log">
+
+  <div style="height:14px"></div>
+  <div class="section-title">New Visit</div>
+
+  <!-- Baby info -->
+  <div class="card">
+    <div class="field-row">
+      <div class="field-group">
+        <label class="field-label">Baby's Name</label>
+        <input type="text" id="babyName" placeholder="e.g. Wrenly">
+      </div>
+      <div class="field-group">
+        <label class="field-label">Weeks of Age</label>
+        <input type="text" id="weeksAge" placeholder="e.g. 5.2">
+      </div>
+    </div>
+    <div style="height:12px"></div>
+    <div class="field-group">
+      <label class="field-label">Visit Date</label>
+      <input type="date" id="visitDate">
+    </div>
+  </div>
+
+  <!-- Before feeding weight -->
+  <div class="card">
+    <div class="section-title" style="font-size:18px">Before Feeding Weight</div>
+    <div class="field-row">
+      <div class="field-group">
+        <label class="field-label">Pounds</label>
+        <input type="number" id="wt1Lbs" placeholder="8" min="0" step="1" oninput="updateGrams('1')">
+      </div>
+      <div class="field-group">
+        <label class="field-label">Ounces</label>
+        <input type="number" id="wt1Oz" placeholder="7.7" min="0" max="15.9" step="0.1" oninput="updateGrams('1')">
+      </div>
+    </div>
+    <div class="weight-display" id="grams1Display" style="display:none">
+      <span class="big" id="grams1Val">—</span><span>grams</span>
+    </div>
+
+    <div style="height:10px"></div>
+    <div class="checkbox-row" onclick="toggleRedress()">
+      <input type="checkbox" id="redressCheck">
+      <label for="redressCheck">Redressed & reweighed</label>
+    </div>
+
+    <div id="redressBlock" style="display:none">
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label">Pounds</label>
+          <input type="number" id="wt2Lbs" placeholder="8" min="0" step="1" oninput="updateGrams('2')">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Ounces</label>
+          <input type="number" id="wt2Oz" placeholder="7.7" min="0" max="15.9" step="0.1" oninput="updateGrams('2')">
+        </div>
+      </div>
+      <div class="weight-display" id="grams2Display" style="display:none">
+        <span class="big" id="grams2Val">—</span><span>grams</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nursing -->
+  <div class="card">
+    <div class="section-title" style="font-size:18px">Nursing Session</div>
+
+    <div class="nursing-side">
+      <div class="nursing-label">Right (R)</div>
+      <div class="timer-display" id="timerR">00:00</div>
+      <div class="btn-row">
+        <button class="btn btn-start" onclick="startTimer('R')">Start</button>
+        <button class="btn btn-stop"  onclick="stopTimer('R')">Stop</button>
+        <button class="btn btn-reset" onclick="resetTimer('R')">Reset</button>
+      </div>
+      <div style="height:10px"></div>
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label">After wt (lbs)</label>
+          <input type="number" id="rLbs" placeholder="8" min="0" step="1">
+        </div>
+        <div class="field-group">
+          <label class="field-label">After wt (oz)</label>
+          <input type="number" id="rOz" placeholder="8.9" min="0" max="15.9" step="0.1">
+        </div>
+      </div>
+    </div>
+
+    <div class="nursing-side">
+      <div class="nursing-label">Left (L)</div>
+      <div class="timer-display" id="timerL">00:00</div>
+      <div class="btn-row">
+        <button class="btn btn-start" onclick="startTimer('L')">Start</button>
+        <button class="btn btn-stop"  onclick="stopTimer('L')">Stop</button>
+        <button class="btn btn-reset" onclick="resetTimer('L')">Reset</button>
+      </div>
+      <div style="height:10px"></div>
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label">After wt (lbs)</label>
+          <input type="number" id="lLbs" placeholder="8" min="0" step="1">
+        </div>
+        <div class="field-group">
+          <label class="field-label">After wt (oz)</label>
+          <input type="number" id="lOz" placeholder="8.9" min="0" max="15.9" step="0.1">
+        </div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Bottle fed <span class="unit-badge">oz</span></label>
+      <input type="number" id="bottleFed" placeholder="2.5" min="0" step="0.1">
+    </div>
+
+    <div class="weight-display" id="intakeDisplay" style="display:none;background:#fce8e8;">
+      <span style="font-size:13px;color:var(--rose-dk)">Total intake:</span>
+      <span class="big" style="color:var(--rose-dk)" id="intakeVal">—</span>
+      <span style="color:var(--rose-dk)">oz</span>
+    </div>
+  </div>
+
+  <!-- Next appt -->
+  <div class="card">
+    <div class="section-title" style="font-size:18px">Next Appointment</div>
+    <div class="field-row">
+      <div class="field-group">
+        <label class="field-label">Date</label>
+        <input type="date" id="nextApptDate">
+      </div>
+      <div class="field-group">
+        <label class="field-label">Time</label>
+        <input type="time" id="nextApptTime">
+      </div>
+    </div>
+  </div>
+
+  <div class="floral-divider">✿ ✿ ✿</div>
+
+  <button class="btn-primary" onclick="saveSession()">Save Visit ✨</button>
+  <div style="height:24px"></div>
+</div>
+
+<!-- ══════════ HISTORY PAGE ══════════ -->
+<div class="page" id="page-history">
+  <div style="height:14px"></div>
+  <div class="section-title">Visit History</div>
+  <div id="historyList">
+    <div class="empty">
+      <div class="empty-icon">🌿</div>
+      <div class="empty-title">No visits yet</div>
+      <div class="empty-text">Log your first visit and it will appear here with weight gain tracking.</div>
+    </div>
+  </div>
+  <div style="height:24px"></div>
+</div>
+
+<!-- ══════════ CHART PAGE ══════════ -->
+<div class="page" id="page-chart">
+  <div style="height:14px"></div>
+  <div class="section-title">Growth Chart</div>
+  <div class="chart-wrap">
+    <canvas id="growthChart" height="220"></canvas>
+  </div>
+  <div id="chartEmpty" class="empty" style="display:none">
+    <div class="empty-icon">📈</div>
+    <div class="empty-title">Not enough data</div>
+    <div class="empty-text">Log at least two visits to see the growth chart.</div>
+  </div>
+  <div style="height:24px"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── State ──
+let sessions = JSON.parse(localStorage.getItem('bb_sessions') || '[]');
+let timers   = { R: { secs:0, interval:null, running:false }, L: { secs:0, interval:null, running:false } };
+
+// ── Nav ──
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (id === 'history') renderHistory();
+  if (id === 'chart')   renderChart();
+}
+
+// ── Utilities ──
+function lbsOzToGrams(lbs, oz) {
+  const totalOz = (parseFloat(lbs)||0)*16 + (parseFloat(oz)||0);
+  return Math.round(totalOz * 28.3495);
+}
+function lbsOzToTotalOz(lbs, oz) {
+  return (parseFloat(lbs)||0)*16 + (parseFloat(oz)||0);
+}
+function formatDate(str) {
+  if (!str) return '—';
+  const [y,m,d] = str.split('-');
+  return `${m}/${d}/${y}`;
+}
+function formatTime(str) {
+  if (!str) return '';
+  const [h,min] = str.split(':');
+  const hr = parseInt(h); const ampm = hr >= 12 ? 'PM' : 'AM';
+  return `${hr%12||12}:${min} ${ampm}`;
+}
+
+// ── Gram auto-calc ──
+function updateGrams(idx) {
+  const lbs = document.getElementById('wt'+idx+'Lbs').value;
+  const oz  = document.getElementById('wt'+idx+'Oz').value;
+  if (lbs || oz) {
+    const g = lbsOzToGrams(lbs, oz);
+    document.getElementById('grams'+idx+'Val').textContent = g.toLocaleString();
+    document.getElementById('grams'+idx+'Display').style.display = 'flex';
+  } else {
+    document.getElementById('grams'+idx+'Display').style.display = 'none';
+  }
+}
+
+// ── Redress toggle ──
+function toggleRedress() {
+  const cb = document.getElementById('redressCheck');
+  cb.checked = !cb.checked;
+  document.getElementById('redressBlock').style.display = cb.checked ? 'block' : 'none';
+}
+
+// ── Timers ──
+function pad(n) { return String(n).padStart(2,'0'); }
+function formatSecs(s) { return `${pad(Math.floor(s/60))}:${pad(s%60)}`; }
+
+function startTimer(side) {
+  const t = timers[side];
+  if (t.running) return;
+  t.running = true;
+  t.interval = setInterval(() => {
+    t.secs++;
+    const el = document.getElementById('timer'+side);
+    el.textContent = formatSecs(t.secs);
+    el.classList.add('running');
+  }, 1000);
+}
+function stopTimer(side) {
+  const t = timers[side];
+  clearInterval(t.interval); t.running = false;
+  document.getElementById('timer'+side).classList.remove('running');
+}
+function resetTimer(side) {
+  stopTimer(side);
+  timers[side].secs = 0;
+  document.getElementById('timer'+side).textContent = '00:00';
+}
+
+// ── Save session ──
+function saveSession() {
+  const name = document.getElementById('babyName').value.trim();
+  if (!name) { showToast('Please enter baby\'s name 🌸'); return; }
+
+  const wt1Oz = lbsOzToTotalOz(
+    document.getElementById('wt1Lbs').value,
+    document.getElementById('wt1Oz').value
+  );
+
+  // Calculate intake from nursing weights
+  const beforeOz = wt1Oz;
+  const rAfterOz = lbsOzToTotalOz(document.getElementById('rLbs').value, document.getElementById('rOz').value);
+  const lAfterOz = lbsOzToTotalOz(document.getElementById('lLbs').value, document.getElementById('lOz').value);
+  const bottle   = parseFloat(document.getElementById('bottleFed').value) || 0;
+
+  // Nursing intake = weight gain during nursing / 30ml per oz approx
+  const rIntakeG = Math.max(0, (rAfterOz - beforeOz) * 28.3495);
+  const lIntakeG = Math.max(0, (lAfterOz - rAfterOz) * 28.3495);
+  const nursingOz = parseFloat(((rIntakeG + lIntakeG) / 28.3495).toFixed(1));
+  const totalIntake = parseFloat((nursingOz + bottle).toFixed(1));
+
+  const session = {
+    id:        Date.now(),
+    baby:      name,
+    weeks:     document.getElementById('weeksAge').value,
+    date:      document.getElementById('visitDate').value || new Date().toISOString().split('T')[0],
+    wt1Lbs:    document.getElementById('wt1Lbs').value,
+    wt1Oz:     document.getElementById('wt1Oz').value,
+    wt1Grams:  lbsOzToGrams(document.getElementById('wt1Lbs').value, document.getElementById('wt1Oz').value),
+    redressed: document.getElementById('redressCheck').checked,
+    wt2Grams:  document.getElementById('redressCheck').checked
+               ? lbsOzToGrams(document.getElementById('wt2Lbs').value, document.getElementById('wt2Oz').value)
+               : null,
+    rMins:     Math.round(timers.R.secs / 60 * 10) / 10,
+    lMins:     Math.round(timers.L.secs / 60 * 10) / 10,
+    rAfterOz, lAfterOz, bottle,
+    totalIntake,
+    nextApptDate: document.getElementById('nextApptDate').value,
+    nextApptTime: document.getElementById('nextApptTime').value,
+  };
+
+  sessions.push(session);
+  localStorage.setItem('bb_sessions', JSON.stringify(sessions));
+  showToast('Visit saved! 🌸');
+  resetForm();
+}
+
+function resetForm() {
+  ['babyName','weeksAge','visitDate','wt1Lbs','wt1Oz','wt2Lbs','wt2Oz',
+   'rLbs','rOz','lLbs','lOz','bottleFed','nextApptDate','nextApptTime'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  document.getElementById('redressCheck').checked = false;
+  document.getElementById('redressBlock').style.display = 'none';
+  document.getElementById('grams1Display').style.display = 'none';
+  document.getElementById('grams2Display').style.display = 'none';
+  resetTimer('R'); resetTimer('L');
+}
+
+// ── Toast ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ── History ──
+function renderHistory() {
+  const el = document.getElementById('historyList');
+  if (!sessions.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">🌿</div><div class="empty-title">No visits yet</div><div class="empty-text">Log your first visit and it will appear here.</div></div>`;
+    return;
+  }
+
+  // Group by baby
+  const byBaby = {};
+  sessions.forEach(s => {
+    if (!byBaby[s.baby]) byBaby[s.baby] = [];
+    byBaby[s.baby].push(s);
+  });
+
+  let html = '';
+  for (const baby in byBaby) {
+    const visits = byBaby[baby].sort((a,b) => new Date(b.date) - new Date(a.date));
+    visits.forEach((s, i) => {
+      // Daily gain vs previous visit of same baby
+      let gainHtml = '';
+      if (i < visits.length - 1) {
+        const prev = visits[i+1];
+        const days = Math.round((new Date(s.date) - new Date(prev.date)) / 86400000);
+        if (days > 0) {
+          const gainTotal = s.wt1Grams - prev.wt1Grams;
+          const gainPerDay = Math.round(gainTotal / days);
+          const cls = gainPerDay >= 20 ? 'gain-good' : gainPerDay >= 10 ? 'gain-watch' : 'gain-low';
+          const icon = gainPerDay >= 20 ? '✓' : gainPerDay >= 10 ? '!' : '↓';
+          gainHtml = `<div class="gain-badge ${cls}">${icon} ${gainPerDay} g/day avg over ${days} days</div>`;
+        }
+      }
+
+      html += `
+      <div class="session-card">
+        <div class="session-header">
+          <div>
+            <div class="session-baby">${s.baby}</div>
+            <div class="session-date">${formatDate(s.date)} · ${s.weeks ? s.weeks + ' weeks' : ''}</div>
+          </div>
+          <button class="session-delete" onclick="deleteSession(${s.id})">✕</button>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-item">
+            <div class="stat-label">Weight</div>
+            <div class="stat-value highlight">${s.wt1Lbs || '—'} lbs ${s.wt1Oz || '—'} oz</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Grams</div>
+            <div class="stat-value">${s.wt1Grams ? s.wt1Grams.toLocaleString() + ' g' : '—'}</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Nursing R / L</div>
+            <div class="stat-value">${s.rMins || 0} / ${s.lMins || 0} min</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Total Intake</div>
+            <div class="stat-value">${s.totalIntake || '—'} oz</div>
+          </div>
+        </div>
+        ${gainHtml}
+        ${s.nextApptDate ? `<div class="appt-row"><span class="appt-label">Next appt</span><span class="appt-value">${formatDate(s.nextApptDate)} ${formatTime(s.nextApptTime)}</span></div>` : ''}
+      </div>`;
+    });
+  }
+  el.innerHTML = html;
+}
+
+function deleteSession(id) {
+  sessions = sessions.filter(s => s.id !== id);
+  localStorage.setItem('bb_sessions', JSON.stringify(sessions));
+  renderHistory();
+}
+
+// ── Growth Chart ──
+function renderChart() {
+  const canvas = document.getElementById('growthChart');
+  const ctx    = canvas.getContext('2d');
+  const empty  = document.getElementById('chartEmpty');
+
+  const data = sessions
+    .filter(s => s.wt1Grams)
+    .sort((a,b) => new Date(a.date) - new Date(b.date));
+
+  if (data.length < 2) {
+    canvas.style.display = 'none';
+    empty.style.display = 'block';
+    return;
+  }
+  canvas.style.display = 'block';
+  empty.style.display = 'none';
+
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.offsetWidth || 320;
+  const H = 220;
+  canvas.width  = W * dpr;
+  canvas.height = H * dpr;
+  ctx.scale(dpr, dpr);
+
+  const pad = { top:20, right:20, bottom:40, left:52 };
+  const cw = W - pad.left - pad.right;
+  const ch = H - pad.top  - pad.bottom;
+
+  const weights = data.map(d => d.wt1Grams);
+  const minW = Math.min(...weights) - 100;
+  const maxW = Math.max(...weights) + 100;
+
+  // Background
+  ctx.fillStyle = '#fffaf7';
+  ctx.fillRect(0, 0, W, H);
+
+  // Grid lines
+  ctx.strokeStyle = '#f0e0e0';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.top + (ch / 4) * i;
+    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + cw, y); ctx.stroke();
+    const val = Math.round(maxW - ((maxW - minW) / 4) * i);
+    ctx.fillStyle = '#b09090';
+    ctx.font = '10px Lato, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(val + 'g', pad.left - 6, y + 4);
+  }
+
+  // Line
+  const xStep = cw / (data.length - 1);
+  const yScale = ch / (maxW - minW);
+
+  ctx.beginPath();
+  ctx.strokeStyle = '#d47a7a';
+  ctx.lineWidth = 2.5;
+  ctx.lineJoin = 'round';
+  data.forEach((d, i) => {
+    const x = pad.left + i * xStep;
+    const y = pad.top + (maxW - d.wt1Grams) * yScale;
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  // Fill under line
+  ctx.beginPath();
+  data.forEach((d, i) => {
+    const x = pad.left + i * xStep;
+    const y = pad.top + (maxW - d.wt1Grams) * yScale;
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.lineTo(pad.left + (data.length-1)*xStep, pad.top + ch);
+  ctx.lineTo(pad.left, pad.top + ch);
+  ctx.closePath();
+  const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + ch);
+  grad.addColorStop(0, 'rgba(212,122,122,0.25)');
+  grad.addColorStop(1, 'rgba(212,122,122,0.02)');
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Dots & labels
+  data.forEach((d, i) => {
+    const x = pad.left + i * xStep;
+    const y = pad.top + (maxW - d.wt1Grams) * yScale;
+
+    ctx.beginPath();
+    ctx.arc(x, y, 5, 0, Math.PI * 2);
+    ctx.fillStyle = '#d47a7a';
+    ctx.fill();
+    ctx.strokeStyle = 'white'; ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // X-axis date label
+    ctx.fillStyle = '#b09090';
+    ctx.font = '9px Lato, sans-serif';
+    ctx.textAlign = 'center';
+    const [yr,mo,day] = d.date.split('-');
+    ctx.fillText(`${mo}/${day}`, x, H - pad.bottom + 14);
+
+    // Value above dot
+    ctx.fillStyle = '#3a2e2e';
+    ctx.font = 'bold 10px Lato, sans-serif';
+    ctx.fillText(d.wt1Grams + 'g', x, y - 10);
+  });
+}
+
+// ── Init: set today's date ──
+document.getElementById('visitDate').value = new Date().toISOString().split('T')[0];
+</script>
+</body>
+</html>
